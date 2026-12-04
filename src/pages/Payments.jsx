@@ -24,12 +24,15 @@ import {
   User
 } from "lucide-react";
 import { cn } from "../utils/cn";
+import { PaginationBar, LoadingScreen } from "../shared";
 
 const Payments = () => {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState("");
@@ -141,31 +144,35 @@ const Payments = () => {
     return { totalCount, totalRevenue, successRate, pendingCount, failedCount };
   }, [payments]);
 
+  const paginatedPayments = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredPayments.slice(start, start + itemsPerPage);
+  }, [filteredPayments, currentPage, itemsPerPage]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedStatus, selectedApp, selectedMode]);
+
   const toggleRow = (id) => {
     setExpandedRow(expandedRow === id ? null : id);
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-80 space-y-4">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-100 border-t-primary-600"></div>
-        <p className="text-sm font-semibold text-gray-500">Loading payment ledger...</p>
-      </div>
-    );
+    return <LoadingScreen label="Loading payment ledger" />;
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col h-[calc(100vh-6rem)] lg:h-[calc(100vh-6.5rem)] gap-4 overflow-hidden">
       {/* Header Section */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div className="shrink-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Transaction History</h2>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-50 text-primary-700 border border-primary-100">
+          <div className="flex items-center gap-2.5">
+            <h2 className="portal-h1">Transaction History</h2>
+            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-[#F4F5F6] text-gray-700 border border-[#EAECEF] tabular-nums">
               {payments.length} total
             </span>
           </div>
-          <p className="text-gray-500 text-sm mt-1 font-medium">
+          <p className="portal-subtitle">
             Live overview and detailed audit log of payment attempts across all connected applications.
           </p>
         </div>
@@ -175,33 +182,31 @@ const Payments = () => {
           <button
             onClick={() => fetchPayments(true)}
             disabled={refreshing}
-            className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl text-xs font-bold text-gray-700 transition-all active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-gray-50 border border-[#EAECEF] rounded-lg text-xs font-medium text-gray-700 transition-colors disabled:opacity-50"
             title="Refresh payments"
           >
-            <RefreshCw size={14} className={cn(refreshing && "animate-spin text-primary-600")} />
+            <RefreshCw size={14} className={cn(refreshing && "animate-spin text-gray-900")} />
             <span>Refresh</span>
           </button>
 
-          <div className="h-6 w-px bg-gray-200 mx-1 hidden sm:block"></div>
-
-          <div className="flex items-center gap-1.5 bg-gray-50 p-1 rounded-xl border border-gray-100">
+          <div className="flex items-center gap-1.5 bg-[#F4F5F6] p-1 rounded-lg border border-[#EAECEF]">
             <button
               onClick={() => handleExport("csv")}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-700 hover:text-primary-600 hover:border-primary-200 hover:shadow-xs transition-all"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#EAECEF] rounded-md text-xs font-medium text-gray-700 hover:border-gray-300 transition-colors"
             >
               <FileText size={13} className="text-gray-500" />
               CSV
             </button>
             <button
               onClick={() => handleExport("excel")}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-700 hover:text-emerald-600 hover:border-emerald-200 hover:shadow-xs transition-all"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#EAECEF] rounded-md text-xs font-medium text-gray-700 hover:border-gray-300 transition-colors"
             >
-              <TableIcon size={13} className="text-emerald-600" />
+              <TableIcon size={13} className="text-gray-600" />
               Excel
             </button>
             <button
               onClick={() => handleExport("pdf")}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-primary-600 border border-primary-700 rounded-lg text-xs font-bold text-white hover:bg-primary-700 shadow-md shadow-primary-500/20 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141517] rounded-md text-xs font-medium text-white hover:bg-zinc-800 transition-colors"
             >
               <Download size={13} />
               PDF Report
@@ -211,60 +216,52 @@ const Payments = () => {
       </div>
 
       {/* Metrics Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+      <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-white px-4 py-3 rounded-xl border border-[#EAECEF] flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Total Volume</p>
-            <p className="text-2xl font-black text-gray-900 mt-1">
+            <p className="text-xs font-medium text-gray-500">Total Volume</p>
+            <p className="text-lg font-semibold text-gray-900 mt-0.5 tabular-nums">
               ₹{stats.totalRevenue.toLocaleString("en-IN")}
             </p>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
-              <TrendingUp size={12} /> From successful transactions
-            </p>
           </div>
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl border border-emerald-100">
-            <DollarSign size={22} />
+          <div className="p-2 bg-[#F4F5F6] text-gray-700 rounded-lg border border-[#EAECEF]">
+            <DollarSign size={16} />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+        <div className="bg-white px-4 py-3 rounded-xl border border-[#EAECEF] flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Success Rate</p>
-            <p className="text-2xl font-black text-gray-900 mt-1">{stats.successRate}%</p>
-            <p className="text-[11px] text-gray-500 font-semibold mt-0.5">
-              {payments.filter((p) => p.status === "paid").length} of {stats.totalCount} completed
-            </p>
+            <p className="text-xs font-medium text-gray-500">Success Rate</p>
+            <p className="text-lg font-semibold text-gray-900 mt-0.5 tabular-nums">{stats.successRate}%</p>
           </div>
-          <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100">
-            <CheckCircle2 size={22} />
+          <div className="p-2 bg-[#F4F5F6] text-gray-700 rounded-lg border border-[#EAECEF]">
+            <CheckCircle2 size={16} />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+        <div className="bg-white px-4 py-3 rounded-xl border border-[#EAECEF] flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Pending Orders</p>
-            <p className="text-2xl font-black text-amber-600 mt-1">{stats.pendingCount}</p>
-            <p className="text-[11px] text-gray-500 font-semibold mt-0.5">Awaiting checkout completion</p>
+            <p className="text-xs font-medium text-gray-500">Pending Orders</p>
+            <p className="text-lg font-semibold text-gray-900 mt-0.5 tabular-nums">{stats.pendingCount}</p>
           </div>
-          <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl border border-amber-100">
-            <Clock size={22} />
+          <div className="p-2 bg-[#F4F5F6] text-gray-700 rounded-lg border border-[#EAECEF]">
+            <Clock size={16} />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+        <div className="bg-white px-4 py-3 rounded-xl border border-[#EAECEF] flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Failed / Cancelled</p>
-            <p className="text-2xl font-black text-rose-600 mt-1">{stats.failedCount}</p>
-            <p className="text-[11px] text-rose-500 font-semibold mt-0.5">Interrupted payment attempts</p>
+            <p className="text-xs font-medium text-gray-500">Failed / Cancelled</p>
+            <p className="text-lg font-semibold text-rose-600 mt-0.5 tabular-nums">{stats.failedCount}</p>
           </div>
-          <div className="p-3 bg-rose-50 text-rose-600 rounded-2xl border border-rose-100">
-            <XCircle size={22} />
+          <div className="p-2 bg-[#F4F5F6] text-rose-600 rounded-lg border border-[#EAECEF]">
+            <XCircle size={16} />
           </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-3 items-center justify-between">
+      <div className="shrink-0 bg-white p-3.5 rounded-xl border border-[#EAECEF] flex flex-col md:flex-row gap-3 items-center justify-between">
         {/* Search Field */}
         <div className="relative w-full md:w-96">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -273,7 +270,7 @@ const Payments = () => {
             placeholder="Search by Order ID, Payment ID, App or Customer..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-[#EAECEF] rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#141517] transition-colors"
           />
           {searchQuery && (
             <button
@@ -287,13 +284,13 @@ const Payments = () => {
 
         {/* Dropdown Filters */}
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
-          <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs text-gray-600">
+          <div className="flex items-center gap-1.5 bg-[#FAFAFA] border border-[#EAECEF] rounded-lg px-3 py-1.5 text-xs text-gray-600">
             <Filter size={13} className="text-gray-400" />
-            <span className="font-semibold text-gray-500">Status:</span>
+            <span className="font-medium text-gray-500">Status:</span>
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="bg-transparent font-bold text-gray-800 focus:outline-none cursor-pointer"
+              className="bg-transparent font-medium text-gray-900 focus:outline-none cursor-pointer"
             >
               <option value="all">All Statuses</option>
               <option value="paid">Paid</option>
@@ -304,13 +301,13 @@ const Payments = () => {
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs text-gray-600">
+          <div className="flex items-center gap-1.5 bg-[#FAFAFA] border border-[#EAECEF] rounded-lg px-3 py-1.5 text-xs text-gray-600">
             <SlidersHorizontal size={13} className="text-gray-400" />
-            <span className="font-semibold text-gray-500">App:</span>
+            <span className="font-medium text-gray-500">App:</span>
             <select
               value={selectedApp}
               onChange={(e) => setSelectedApp(e.target.value)}
-              className="bg-transparent font-bold text-gray-800 focus:outline-none cursor-pointer max-w-[140px] truncate"
+              className="bg-transparent font-medium text-gray-900 focus:outline-none cursor-pointer max-w-[140px] truncate"
             >
               <option value="all">All Apps</option>
               {uniqueApps.map((app) => (
@@ -321,13 +318,13 @@ const Payments = () => {
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs text-gray-600">
+          <div className="flex items-center gap-1.5 bg-[#FAFAFA] border border-[#EAECEF] rounded-lg px-3 py-1.5 text-xs text-gray-600">
             <SlidersHorizontal size={13} className="text-gray-400" />
-            <span className="font-semibold text-gray-500">Mode:</span>
+            <span className="font-medium text-gray-500">Mode:</span>
             <select
               value={selectedMode}
               onChange={(e) => setSelectedMode(e.target.value)}
-              className="bg-transparent font-bold text-gray-800 focus:outline-none cursor-pointer"
+              className="bg-transparent font-medium text-gray-900 focus:outline-none cursor-pointer"
             >
               <option value="all">All Modes</option>
               <option value="test">Test (Sandbox)</option>
@@ -343,7 +340,7 @@ const Payments = () => {
                 setSelectedMode("all");
                 setSearchQuery("");
               }}
-              className="text-xs font-bold text-primary-600 hover:text-primary-800 underline px-2"
+              className="text-xs font-medium text-gray-700 hover:text-gray-900 underline px-2"
             >
               Clear Filters
             </button>
@@ -352,41 +349,41 @@ const Payments = () => {
       </div>
 
       {/* Main Payment Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-100">
-            <thead className="bg-[#F9FAFB]">
+      <div className="flex-1 min-h-0 flex flex-col bg-white rounded-xl border border-[#EAECEF] overflow-hidden">
+        <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
+          <table className="min-w-full divide-y divide-[#EAECEF]">
+            <thead className="sticky top-0 z-10 bg-[#FAFAFA] border-b border-[#EAECEF]">
               <tr>
-                <th className="px-6 py-4 text-left text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <th className="px-6 py-4 text-left text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                   Reference IDs
                 </th>
-                <th className="px-6 py-4 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <th className="px-6 py-4 text-center text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                   App Origin
                 </th>
-                <th className="px-6 py-4 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <th className="px-6 py-4 text-center text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                   Mode
                 </th>
-                <th className="px-6 py-4 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <th className="px-6 py-4 text-center text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                   Razorpay Account
                 </th>
-                <th className="px-6 py-4 text-left text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <th className="px-6 py-4 text-left text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                   Customer
                 </th>
-                <th className="px-6 py-4 text-right text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <th className="px-6 py-4 text-right text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                   Amount
                 </th>
-                <th className="px-6 py-4 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <th className="px-6 py-4 text-center text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                   Status
                 </th>
-                <th className="px-6 py-4 text-left text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <th className="px-6 py-4 text-left text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                   Date & Time
                 </th>
                 <th className="px-4 py-4 w-10"></th>
               </tr>
             </thead>
 
-            <tbody className="bg-white divide-y divide-gray-100">
-              {filteredPayments.length === 0 ? (
+            <tbody className="bg-white divide-y divide-[#EAECEF]">
+              {paginatedPayments.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-6 py-12 text-center">
                     <div className="flex flex-col items-center justify-center space-y-2">
@@ -401,7 +398,7 @@ const Payments = () => {
                   </td>
                 </tr>
               ) : (
-                filteredPayments.map((payment) => {
+                paginatedPayments.map((payment) => {
                   const isExpanded = expandedRow === payment.id;
                   const isDirectAccount = Boolean(payment.razorpay_account_id);
 
@@ -417,7 +414,7 @@ const Payments = () => {
                         {/* Reference IDs */}
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="space-y-1.5">
-                            <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                            <div className="flex items-center gap-2 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                               <span className="text-gray-400 w-9">Order</span>
                               <span className="font-mono text-gray-900 bg-gray-100 px-1.5 py-0.5 rounded text-[11px]">
                                 {payment.razorpay_order_id || "N/A"}
@@ -438,7 +435,7 @@ const Payments = () => {
                             </div>
 
                             {payment.razorpay_payment_id && (
-                              <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                              <div className="flex items-center gap-2 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                                 <span className="text-primary-500 w-9">Pay ID</span>
                                 <span className="font-mono text-primary-700 bg-primary-50 px-1.5 py-0.5 rounded text-[11px] border border-primary-100">
                                   {payment.razorpay_payment_id}
@@ -461,8 +458,7 @@ const Payments = () => {
 
                         {/* App */}
                         <td className="px-6 py-4 whitespace-nowrap text-center">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700 border border-slate-200 shadow-2xs">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F4F5F6] text-xs font-medium text-gray-800 border border-[#EAECEF]">
                             {payment.app_name}
                           </span>
                         </td>
@@ -470,14 +466,14 @@ const Payments = () => {
                         {/* Mode Badge */}
                         <td className="px-6 py-4 whitespace-nowrap text-center">
                           <span className={cn(
-                            "inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider border shadow-2xs",
+                            "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wider border",
                             payment.is_live_mode
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                              : "bg-orange-50 text-orange-700 border-orange-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200"
                           )}>
                             <span className={cn(
                               "w-1.5 h-1.5 rounded-full",
-                              payment.is_live_mode ? "bg-emerald-500 animate-pulse" : "bg-orange-500"
+                              payment.is_live_mode ? "bg-emerald-500" : "bg-amber-500"
                             )}></span>
                             {payment.is_live_mode ? "Live" : "Test"}
                           </span>
@@ -486,11 +482,11 @@ const Payments = () => {
                         {/* Razorpay Account Badge */}
                         <td className="px-6 py-4 whitespace-nowrap text-center">
                           <div className="inline-flex flex-col items-center">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 text-[11px] font-bold text-indigo-800 border border-indigo-150 shadow-2xs">
-                              <CreditCard size={12} className="text-indigo-500" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F4F5F6] text-xs font-medium text-gray-800 border border-[#EAECEF]">
+                              <CreditCard size={12} className="text-gray-500" />
                               {payment.razorpay_account_name || "Default Account"}
                             </span>
-                            <span className="text-[9px] text-gray-400 font-medium mt-0.5">
+                            <span className="text-[11px] text-gray-400 mt-0.5">
                               {isDirectAccount ? "Direct Link" : "Via Linked App"}
                             </span>
                           </div>
@@ -514,7 +510,7 @@ const Payments = () => {
 
                         {/* Amount */}
                         <td className="px-6 py-4 whitespace-nowrap text-right">
-                          <div className="flex items-center justify-end gap-1 font-extrabold text-gray-900">
+                          <div className="flex items-center justify-end gap-1 font-semibold text-gray-900">
                             <span className="text-xs text-gray-400 font-semibold">{payment.currency}</span>
                             <span className="text-sm">
                               {payment.amount?.toLocaleString("en-IN", {
@@ -529,7 +525,7 @@ const Payments = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-center">
                           <span
                             className={cn(
-                              "inline-flex items-center gap-1 px-3 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider shadow-2xs border",
+                              "inline-flex items-center gap-1 px-3 py-1 text-[11px] font-bold rounded-full uppercase tracking-wider shadow-2xs border",
                               payment.status === "paid" &&
                                 "bg-emerald-50 text-emerald-700 border-emerald-200",
                               payment.status === "created" &&
@@ -583,10 +579,10 @@ const Payments = () => {
 
                       {/* Expanded Details Row */}
                       {isExpanded && (
-                        <tr className="bg-slate-50 border-b border-gray-200">
+                        <tr className="bg-slate-50 border-b border-[#EAECEF]">
                           <td colSpan={9} className="px-6 py-4">
-                            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs space-y-3">
-                              <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                            <div className="bg-white p-4 rounded-xl border border-[#EAECEF] shadow-2xs space-y-3">
+                              <div className="flex items-center justify-between border-b border-[#EAECEF] pb-2">
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-2">
                                   <Info size={14} className="text-primary-600" /> Payment Audit & Metadata Info
                                 </h4>
@@ -595,7 +591,7 @@ const Payments = () => {
 
                               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                                 <div>
-                                  <span className="text-gray-400 font-semibold block text-[10px] uppercase">
+                                  <span className="text-gray-400 font-semibold block text-[11px] uppercase">
                                     Full User ID:
                                   </span>
                                   <span className="font-mono text-gray-800 break-all">
@@ -603,7 +599,7 @@ const Payments = () => {
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-gray-400 font-semibold block text-[10px] uppercase">
+                                  <span className="text-gray-400 font-semibold block text-[11px] uppercase">
                                     Plan Type:
                                   </span>
                                   <span className="font-medium text-gray-800">
@@ -611,7 +607,7 @@ const Payments = () => {
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-gray-400 font-semibold block text-[10px] uppercase">
+                                  <span className="text-gray-400 font-semibold block text-[11px] uppercase">
                                     Account Mapping Source:
                                   </span>
                                   <span className="font-medium text-gray-800">
@@ -639,7 +635,7 @@ const Payments = () => {
                               {/* JSON Metadata */}
                               {payment.metadata_info && Object.keys(payment.metadata_info).length > 0 && (
                                 <div>
-                                  <span className="text-gray-400 font-semibold block text-[10px] uppercase mb-1">
+                                  <span className="text-gray-400 font-semibold block text-[11px] uppercase mb-1">
                                     Payload Metadata:
                                   </span>
                                   <pre className="p-3 bg-slate-900 text-slate-100 rounded-xl text-[11px] font-mono overflow-x-auto">
@@ -659,16 +655,18 @@ const Payments = () => {
           </table>
         </div>
 
-        {/* Footer info bar */}
-        <div className="px-6 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500 font-medium">
-          <span>
-            Showing <strong className="text-gray-800">{filteredPayments.length}</strong> of{" "}
-            <strong className="text-gray-800">{payments.length}</strong> payments
-          </span>
-          <span className="text-[11px] text-gray-400">
-            Click any row to view expanded audit metadata.
-          </span>
-        </div>
+        <PaginationBar
+          currentPage={currentPage}
+          totalItems={filteredPayments.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={(n) => {
+            setItemsPerPage(n);
+            setCurrentPage(1);
+          }}
+          itemLabel="payments"
+          loading={loading}
+        />
       </div>
     </div>
   );

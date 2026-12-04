@@ -17,6 +17,7 @@ import {
 import { useToast } from "../context/ToastContext";
 import { useConfirm } from "../context/ConfirmContext";
 import { cn } from "../utils/cn";
+import { LoadingScreen } from "../shared";
 
 const API = import.meta.env.VITE_API_BASE_URL;
 const getToken = () => localStorage.getItem("adminToken");
@@ -138,42 +139,37 @@ const RazorpayAccounts = () => {
     }
   };
 
-  if (loading)
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-      </div>
-    );
+  if (loading) return <LoadingScreen label="Loading Razorpay accounts" />;
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
+          <h2 className="portal-h1">
             Razorpay Accounts
           </h2>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="portal-subtitle">
             Manage multiple Razorpay payment accounts and assign them to your
             apps.
           </p>
         </div>
         <button
           onClick={openCreate}
-          className="bg-primary-600 text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary-700 shadow-lg shadow-primary-500/20 active:scale-95 transition-all"
+          className="bg-[#141517] text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-zinc-800 transition-colors self-start sm:self-auto"
         >
-          <Plus size={18} />
+          <Plus size={16} />
           Add Account
         </button>
       </div>
 
       {/* Accounts Grid */}
       {accounts.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
-            <Building2 size={28} className="text-gray-400" />
+        <div className="bg-white rounded-xl border border-[#EAECEF] p-12 text-center">
+          <div className="w-12 h-12 rounded-xl bg-[#F4F5F6] border border-[#EAECEF] flex items-center justify-center mx-auto mb-3">
+            <Building2 size={22} className="text-gray-400" />
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-2">
+          <h3 className="text-base font-semibold text-gray-900 mb-1">
             No Razorpay Accounts
           </h3>
           <p className="text-gray-500 text-sm max-w-md mx-auto">
@@ -182,15 +178,15 @@ const RazorpayAccounts = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {accounts.map((account) => (
             <div
               key={account.id}
               className={cn(
-                "bg-white rounded-2xl shadow-sm border overflow-hidden group hover:shadow-md transition-all",
+                "bg-white rounded-xl border overflow-hidden transition-colors",
                 account.is_default
-                  ? "border-primary-200 ring-1 ring-primary-100"
-                  : "border-gray-100"
+                  ? "border-[#141517]"
+                  : "border-[#EAECEF] hover:border-gray-300"
               )}
             >
               {/* Card Header */}
@@ -211,13 +207,13 @@ const RazorpayAccounts = () => {
                       <h3 className="font-bold text-gray-900 flex items-center gap-2">
                         {account.name}
                         {account.is_default && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-[10px] font-bold uppercase tracking-wider">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-[11px] font-bold uppercase tracking-wider">
                             <Star size={10} />
                             Default
                           </span>
                         )}
                       </h3>
-                      <p className="text-[10px] text-gray-400 font-mono mt-0.5">
+                      <p className="text-[11px] text-gray-400 font-mono mt-0.5">
                         {account.id.slice(0, 8)}...
                       </p>
                     </div>
@@ -227,10 +223,10 @@ const RazorpayAccounts = () => {
 
                 {/* Key Details */}
                 <div className="space-y-3">
-                  <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                  <div className="bg-gray-50 rounded-xl p-3 border border-[#EAECEF]">
                     <div className="flex items-center gap-2 mb-1">
                       <Key size={12} className="text-gray-400" />
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                      <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">
                         Test Key
                       </span>
                     </div>
@@ -244,7 +240,7 @@ const RazorpayAccounts = () => {
                       "rounded-xl p-3 border",
                       account.has_live_keys
                         ? "bg-emerald-50 border-emerald-100"
-                        : "bg-gray-50 border-gray-100 opacity-60"
+                        : "bg-gray-50 border-[#EAECEF] opacity-60"
                     )}
                   >
                     <div className="flex items-center gap-2 mb-1">
@@ -255,7 +251,7 @@ const RazorpayAccounts = () => {
                       )}
                       <span
                         className={cn(
-                          "text-[10px] font-bold uppercase tracking-widest",
+                          "text-[11px] font-bold uppercase tracking-widest",
                           account.has_live_keys
                             ? "text-emerald-600"
                             : "text-gray-400"
@@ -280,7 +276,7 @@ const RazorpayAccounts = () => {
                 </div>
 
                 {/* Stats Bar */}
-                <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 text-xs text-gray-400 font-medium">
+                <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#EAECEF] text-xs text-gray-400 font-medium">
                   <div className="flex items-center gap-1.5 text-gray-500">
                     <Shield size={14} className="text-gray-400" />
                     <span>{account.app_count} {account.app_count === 1 ? "app" : "apps"} linked</span>
@@ -296,10 +292,10 @@ const RazorpayAccounts = () => {
               </div>
 
               {/* Action Buttons Footer */}
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex gap-3">
+              <div className="px-6 py-4 bg-gray-50 border-t border-[#EAECEF] flex gap-3">
                 <button
                   onClick={() => openEdit(account)}
-                  className="flex-1 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-sm cursor-pointer"
+                  className="flex-1 bg-white hover:bg-gray-100 text-gray-700 border border-[#EAECEF] py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-sm cursor-pointer"
                 >
                   <Edit3 size={14} className="text-gray-500" />
                   Edit Account
@@ -315,7 +311,7 @@ const RazorpayAccounts = () => {
                 ) : (
                   <button
                     disabled
-                    className="px-3 bg-gray-100 text-gray-300 border border-gray-200 rounded-xl text-xs font-bold flex items-center justify-center cursor-not-allowed"
+                    className="px-3 bg-gray-100 text-gray-300 border border-[#EAECEF] rounded-xl text-xs font-bold flex items-center justify-center cursor-not-allowed"
                     title="Default account cannot be deleted"
                   >
                     <Trash2 size={14} />
@@ -329,10 +325,10 @@ const RazorpayAccounts = () => {
 
       {/* Create/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-300">
-          <div className="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-3xl border border-gray-100 animate-in zoom-in-95 duration-300">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white p-6 rounded-xl border border-[#EAECEF] w-full max-w-3xl">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-2xl font-bold text-gray-900">
+              <h3 className="portal-h2 text-base">
                 {editingAccount
                   ? "Update Razorpay Account"
                   : "Add Razorpay Account"}
@@ -356,7 +352,7 @@ const RazorpayAccounts = () => {
                 <input
                   type="text"
                   placeholder="e.g. SVARP Main Account"
-                  className="w-full bg-gray-50 border border-gray-200 p-4 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white focus:outline-none transition-all placeholder:text-gray-400 font-medium"
+                  className="w-full bg-gray-50 border border-[#EAECEF] p-4 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white focus:outline-none transition-all placeholder:text-gray-400 font-medium"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
@@ -365,7 +361,7 @@ const RazorpayAccounts = () => {
               {/* Keys Row */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Test Keys Section */}
-                <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
                   <div className="flex items-center gap-2">
                     <Key size={16} className="text-slate-500" />
                     <span className="text-sm font-bold text-slate-700">
@@ -379,7 +375,7 @@ const RazorpayAccounts = () => {
                     <input
                       type="text"
                       placeholder="rzp_test_..."
-                      className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none transition-all placeholder:text-gray-400 font-mono"
+                      className="w-full bg-white border border-[#EAECEF] p-3 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none transition-all placeholder:text-gray-400 font-mono"
                       value={form.test_key_id}
                       onChange={(e) =>
                         setForm({ ...form, test_key_id: e.target.value })
@@ -397,7 +393,7 @@ const RazorpayAccounts = () => {
                           ? "Leave blank to keep current"
                           : "Enter key secret"
                       }
-                      className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none transition-all placeholder:text-gray-400 font-mono"
+                      className="w-full bg-white border border-[#EAECEF] p-3 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none transition-all placeholder:text-gray-400 font-mono"
                       value={form.test_key_secret}
                       onChange={(e) =>
                         setForm({ ...form, test_key_secret: e.target.value })
@@ -407,13 +403,13 @@ const RazorpayAccounts = () => {
                 </div>
 
                 {/* Live Keys Section */}
-                <div className="bg-emerald-50/50 p-5 rounded-2xl border border-emerald-200 space-y-4">
+                <div className="bg-emerald-50/50 p-5 rounded-xl border border-emerald-200 space-y-4">
                   <div className="flex items-center gap-2">
                     <Globe size={16} className="text-emerald-600" />
                     <span className="text-sm font-bold text-emerald-700">
                       Live Mode Keys
                     </span>
-                    <span className="text-[10px] text-gray-400 font-medium">
+                    <span className="text-[11px] text-gray-400 font-medium">
                       (Optional)
                     </span>
                   </div>
@@ -424,7 +420,7 @@ const RazorpayAccounts = () => {
                     <input
                       type="text"
                       placeholder="rzp_live_..."
-                      className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all placeholder:text-gray-400 font-mono"
+                      className="w-full bg-white border border-[#EAECEF] p-3 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all placeholder:text-gray-400 font-mono"
                       value={form.live_key_id}
                       onChange={(e) =>
                         setForm({ ...form, live_key_id: e.target.value })
@@ -442,7 +438,7 @@ const RazorpayAccounts = () => {
                           ? "Leave blank to keep current"
                           : "Enter live key secret"
                       }
-                      className="w-full bg-white border border-gray-200 p-3 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all placeholder:text-gray-400 font-mono"
+                      className="w-full bg-white border border-[#EAECEF] p-3 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all placeholder:text-gray-400 font-mono"
                       value={form.live_key_secret}
                       onChange={(e) =>
                         setForm({ ...form, live_key_secret: e.target.value })
@@ -465,13 +461,13 @@ const RazorpayAccounts = () => {
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="flex justify-end gap-2.5 pt-2 border-t border-[#EAECEF]">
                 <button
                   onClick={() => {
                     setShowModal(false);
                     resetForm();
                   }}
-                  className="px-6 py-3 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors"
+                  className="px-4 py-2 border border-[#EAECEF] text-gray-700 font-medium hover:bg-gray-50 rounded-lg transition-colors text-sm"
                 >
                   Cancel
                 </button>
@@ -482,7 +478,7 @@ const RazorpayAccounts = () => {
                     !form.test_key_id ||
                     (!editingAccount && !form.test_key_secret)
                   }
-                  className="px-8 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 shadow-lg shadow-primary-500/20 active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none"
+                  className="px-5 py-2 bg-[#141517] text-white font-medium rounded-lg hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:pointer-events-none text-sm"
                 >
                   {editingAccount ? "Update Account" : "Create Account"}
                 </button>

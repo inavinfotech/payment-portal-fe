@@ -68,7 +68,7 @@ export const ConfirmProvider = ({ children }) => {
       {children}
       {isOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50 animate-fade-in">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 animate-scale-in">
+          <div className="bg-white rounded-lg shadow-none w-full max-w-md p-6 animate-scale-in">
             <h3 className="text-xl font-bold mb-2 text-gray-900">
               {config.title}
             </h3>
